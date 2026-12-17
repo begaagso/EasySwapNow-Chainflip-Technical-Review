@@ -1,0 +1,154 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EasySwapnow Chainflip Review API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000"
+    }
+  ],
+  "paths": {
+    "/currencies": {
+      "get": {
+        "summary": "List enabled broker assets",
+        "responses": {
+          "200": {
+            "description": "Asset array"
+          },
+          "502": {
+            "description": "Broker unavailable"
+          }
+        }
+      }
+    },
+    "/pairs": {
+      "get": {
+        "summary": "List candidate destination assets by source",
+        "responses": {
+          "200": {
+            "description": "Candidate pair map"
+          },
+          "502": {
+            "description": "Broker unavailable"
+          }
+        }
+      }
+    },
+    "/quote": {
+      "post": {
+        "summary": "Get a live broker quote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "amount"
+                ]
+              },
+              "example": {
+                "from": {
+                  "ticker": "BTC",
+                  "network": "bitcoin"
+                },
+                "to": {
+                  "ticker": "ETH",
+                  "network": "ethereum"
+                },
+                "amount": "0.001",
+                "slippagePercent": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estimate, minimum rate, fees, duration and amount range"
+          },
+          "400": {
+            "description": "Invalid amount or unavailable route"
+          },
+          "503": {
+            "description": "Broker unavailable or credentials missing"
+          }
+        }
+      }
+    },
+    "/exchange": {
+      "post": {
+        "summary": "Open a testnet deposit channel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "tickerFrom",
+                  "networkFrom",
+                  "tickerTo",
+                  "networkTo",
+                  "amount",
+                  "addressTo",
+                  "userRefundAddress"
+                ]
+              },
+              "example": {
+                "tickerFrom": "BTC",
+                "networkFrom": "bitcoin",
+                "tickerTo": "ETH",
+                "networkTo": "ethereum",
+                "amount": "0.001",
+                "slippagePercent": 1,
+                "addressTo": "YOUR_TESTNET_ETH_ADDRESS",
+                "userRefundAddress": "YOUR_TESTNET_BTC_ADDRESS"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Local exchange, deposit address and broker references"
+          },
+          "400": {
+            "description": "Invalid request or quote unavailable"
+          },
+          "403": {
+            "description": "Mainnet channel creation is disabled in this harness"
+          },
+          "503": {
+            "description": "Broker unavailable or credentials missing"
+          }
+        }
+      }
+    },
+    "/exchange/{id}": {
+      "get": {
+        "summary": "Refresh broker status",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exchange and latest known deposit or payout state"
+          },
+          "404": {
+            "description": "Exchange absent from this server session"
+          }
+        }
+      }
+    }
+  }
+}
